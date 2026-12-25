@@ -30,11 +30,12 @@
   const tilts = [-.6, .5, -.3, .7, -.5, .4, -.7, .3];
   $('#grid').innerHTML = WORK.map((w, i) => {
     const soon = !!w.comingSoon || !w.url;
+    const imgSoon = soon || !w.poster;
     const inner = `
         <div class="art">
-          <img src="${esc(w.poster)}" alt="" style="object-position:${esc(w.pos || '50% 50%')}" decoding="async">
+          ${w.poster ? `<img src="${esc(w.poster)}" alt="" style="object-position:${esc(w.pos || '50% 50%')}" decoding="async">` : ''}
           ${!soon && w.preview ? `<video muted loop playsinline preload="none" data-src="${esc(w.preview)}" style="object-position:${esc(w.pos || '50% 50%')}"></video>` : ''}
-          ${soon ? `<span class="coming-badge">Coming soon</span>` : (w.views ? `<span class="views">▶ ${esc(w.views)}</span>` : (w.badge ? `<span class="views">${esc(w.badge)}</span>` : ''))}
+          ${imgSoon ? `<span class="coming-badge">Coming soon</span>` : (w.views ? `<span class="views">▶ ${esc(w.views)}</span>` : (w.badge ? `<span class="views">${esc(w.badge)}</span>` : ''))}
         </div>
         <div class="body">
           <p class="type"><i></i>${esc(w.kind)}</p>
@@ -42,7 +43,7 @@
           <p class="line">${esc(w.card)}</p>
         </div>`;
     return `
-    <li class="card${soon ? ' coming-soon' : ''}" data-slug="${esc(w.slug)}" style="--r:${tilts[i % tilts.length]}deg;--tag:${esc(w.tag || '#888')}">
+    <li class="card${imgSoon ? ' coming-soon' : ''}" data-slug="${esc(w.slug)}" style="--r:${tilts[i % tilts.length]}deg;--tag:${esc(w.tag || '#888')}">
       ${soon ? `<div class="card-inner" aria-label="${esc(w.title)}: coming soon">${inner}</div>` : `<a href="${esc(w.url)}" target="_blank" rel="noopener" aria-label="${esc(w.title)}: view project">${inner}</a>`}
     </li>`;
   }).join('');
@@ -368,8 +369,9 @@
     $('#chName').textContent = c.name;
     $('#chSub').textContent = c.sub;
     crtPhoto.hidden = !c.photo;
-    crtPoster.hidden = !!c.photo;
-    if (!c.photo) { crtPoster.src = c.poster; crtPoster.style.objectPosition = c.pos; }
+    crtPoster.hidden = !c.poster;
+    if (c.poster) { crtPoster.src = c.poster; crtPoster.style.objectPosition = c.pos; }
+    else { crtPoster.removeAttribute('src'); }
     if (zap) { crtEl.classList.remove('zap'); void crtEl.offsetWidth; crtEl.classList.add('zap'); }
     if (sound) A.zap();
     CH.last = performance.now();
